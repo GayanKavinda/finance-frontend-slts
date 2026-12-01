@@ -18,7 +18,7 @@ import {
 import axios from "@/lib/axios";
 import { toast } from "@/lib/toast";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { fetchCsrf } from "@/lib/auth";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -36,7 +36,9 @@ const schema = yup.object({
 export default function Signin() {
   const { t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { refetch } = useAuth();
+  const redirect = searchParams.get("redirect") || "/dashboard";
   const [passwordStrength, setPasswordStrength] = useState({
     score: 0,
     label: "Weak",
@@ -122,7 +124,7 @@ export default function Signin() {
 
       await refetch();
       toast.success("Welcome back to SLT ProcureX!");
-      router.push("/dashboard");
+      router.push(redirect);
     } catch (error) {
       if (error.response?.status === 401) {
         toast.error("Invalid email or password.");
@@ -149,7 +151,7 @@ export default function Signin() {
       });
       await refetch();
       toast.success("Two-factor verification successful. Welcome back!");
-      router.push("/dashboard");
+      router.push(redirect);
     } catch (error) {
       setOtpError(
         error.response?.data?.message || "Verification failed. Please try again."
