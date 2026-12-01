@@ -305,7 +305,7 @@ const apiSections = [
           ["POST", "/invoices", "create-invoice", "Create an invoice (status Draft)"],
           ["GET", "/invoices/{id}", "view-invoice", "Invoice detail with payments, documents and history"],
           ["PUT", "/invoices/{id}", "edit-invoice", "Edit while in Draft"],
-          ["POST", "/tax-invoices", "create-invoice", "Generate the tax invoice → Tax Generated (locks the VAT schedule)"],
+          ["POST", "/tax-invoices", "create-invoice", "Send invoice_id, tax_invoice_number and tax_percentage; tax_amount and total_amount are calculated by the server"],
           ["POST", "/invoices/{id}/submit-to-finance", "submit-invoice", "→ Submitted"],
           ["POST", "/invoices/{id}/approve", "approve-payment", "→ Approved"],
           ["POST", "/invoices/{id}/reject", "reject-invoice", "Reject with a reason — approval data is cleared"],

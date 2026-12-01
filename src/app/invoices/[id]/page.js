@@ -103,15 +103,11 @@ export default function InvoiceDetailPage() {
   const handleGenerateTaxInvoice = async () => {
     setActionLoading(true);
     try {
-      const amount = Number(invoice.invoice_amount || 0);
       const taxPercentage = 18;
-      const taxAmount = Math.round(amount * taxPercentage) / 100;
       await api.post("/tax-invoices", {
         invoice_id: invoice.id,
         tax_invoice_number: `TAX-${invoice.invoice_number}`,
         tax_percentage: taxPercentage,
-        tax_amount: taxAmount,
-        total_amount: amount + taxAmount,
       });
       toast.success("Tax invoice generated.");
       loadInvoice();

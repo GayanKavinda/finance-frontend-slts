@@ -7,7 +7,7 @@
  */
 
 const BASE_URL = 'http://localhost:3000';
-const TEST_EMAIL = 'admin@procurex.com';
+const TEST_EMAIL = 'admin@finance.com';
 const TEST_PASSWORD = 'password';
 
 async function runAll() {
@@ -83,21 +83,29 @@ async function runAll() {
   const tenderNo = `QA-${Date.now()}`;
   await testStep('TC-004: Create Tender Modal Form', async () => {
     await page.click('button:has-text("Add Tender")');
-    await page.waitForSelector('form, [role="dialog"]');
-    await page.locator('input[type="text"]').first().fill(tenderNo);
-    await page.locator('input[type="text"]').nth(1).fill('QA Automated Tender Scope');
-    await page.locator('input[type="number"]').first().fill('5000000');
-    await page.locator('input[type="number"]').nth(1).fill('4800000');
-    await page.locator('input[type="date"]').first().fill('2026-10-10');
-    await page.locator('input[type="date"]').nth(1).fill('2027-04-30');
+    const modal = page.locator('[role="dialog"], form').last();
+    await modal.waitFor({ state: 'visible' });
+    const textInputs = modal.locator('input:not([type="hidden"]):not([type="number"]):not([type="date"])');
+    await textInputs.first().fill(tenderNo);
+    if (await textInputs.count() > 1) {
+      await textInputs.nth(1).fill('QA Automated Tender Scope');
+    }
+    await modal.locator('input[type="number"]').first().fill('5000000');
+    if (await modal.locator('input[type="number"]').count() > 1) {
+      await modal.locator('input[type="number"]').nth(1).fill('4800000');
+    }
+    await modal.locator('input[type="date"]').first().fill('2026-10-10');
+    if (await modal.locator('input[type="date"]').count() > 1) {
+      await modal.locator('input[type="date"]').nth(1).fill('2027-04-30');
+    }
     
     // Select customer if available
-    const custSelect = page.locator('select').first();
-    if (await custSelect.locator('option').count() > 1) {
+    const custSelect = modal.locator('select').first();
+    if (await custSelect.count() > 0 && await custSelect.locator('option').count() > 1) {
       await custSelect.selectOption({ index: 1 });
     }
 
-    await page.click('button:has-text("Save Tender"), button:has-text("Create Tender")');
+    await modal.locator('button:has-text("Save Tender"), button:has-text("Create Tender"), button[type="submit"]').first().click();
     await page.waitForTimeout(2000);
   });
 
